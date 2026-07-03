@@ -17,7 +17,6 @@ router.post('/login', async (req, res) => {
 
   const hash = process.env.ADMIN_PASSWORD_HASH;
   if (!hash) {
-    /* Dev mode: accept any password when no hash configured */
     if (process.env.NODE_ENV === 'production') {
       return res.status(503).json({ error: 'Admin not configured' });
     }
@@ -34,50 +33,69 @@ router.post('/login', async (req, res) => {
 router.use(requireAdmin);
 
 /* ── GET /api/admin/messages ── */
-router.get('/messages', (req, res) => {
-  const all  = messages.getAll();
-  const page = Math.max(1, Number(req.query.page) || 1);
-  const per  = Math.min(50, Number(req.query.per) || 20);
-  const unread = req.query.unread === 'true';
+router.get('/messages', async (req, res) => {
+  try {
+    const all   = await messages.getAll();
+    const page  = Math.max(1, Number(req.query.page) || 1);
+    const per   = Math.min(50, Number(req.query.per) || 20);
+    const unread = req.query.unread === 'true';
 
-  const filtered = unread ? all.filter(m => !m.read) : all;
-  const total    = filtered.length;
-  const items    = filtered.slice((page - 1) * per, page * per);
+    const filtered = unread ? all.filter(m => !m.read) : all;
+    const total    = filtered.length;
+    const items    = filtered.slice((page - 1) * per, page * per);
 
-  res.json({ total, page, per, unreadCount: all.filter(m => !m.read).length, messages: items });
+    res.json({ total, page, per, unreadCount: all.filter(m => !m.read).length, messages: items });
+  } catch (err) {
+    console.error('[admin] messages error:', err);
+    res.status(500).json({ error: 'Failed to fetch messages' });
+  }
 });
 
 /* ── PATCH /api/admin/messages/:id/read ── */
 router.patch('/messages/:id/read',
   param('id').isUUID(), check,
-  (req, res) => {
-    const ok = messages.markRead(req.params.id);
-    if (!ok) return res.status(404).json({ error: 'Message not found' });
-    res.json({ success: true });
+  async (req, res) => {
+    try {
+      const ok = await messages.markRead(req.params.id);
+      if (!ok) return res.status(404).json({ error: 'Message not found' });
+      res.json({ success: true });
+    } catch (err) {
+      res.status(500).json({ error: 'Failed to update message' });
+    }
   }
 );
 
 /* ── DELETE /api/admin/messages/:id ── */
 router.delete('/messages/:id',
   param('id').isUUID(), check,
-  (req, res) => {
-    const ok = messages.delete(req.params.id);
-    if (!ok) return res.status(404).json({ error: 'Message not found' });
-    res.json({ success: true });
+  async (req, res) => {
+    try {
+      const ok = await messages.delete(req.params.id);
+      if (!ok) return res.status(404).json({ error: 'Message not found' });
+      res.json({ success: true });
+    } catch (err) {
+      res.status(500).json({ error: 'Failed to delete message' });
+    }
   }
 );
 
 /* ── GET /api/admin/analytics ── full analytics dump */
-router.get('/analytics', (req, res) => {
-  res.json(analytics.get());
+router.get('/analytics', async (req, res) => {
+  try {
+    res.json(await analytics.getAll());
+  } catch (err) {
+    res.status(500).json({ error: 'Failed to fetch analytics' });
+  }
 });
 
 /* ── DELETE /api/admin/analytics/events ── clear event log */
-router.delete('/analytics/events', (req, res) => {
-  const a = analytics.get();
-  a.events = [];
-  analytics.save(a);
-  res.json({ success: true, message: 'Event log cleared' });
+router.delete('/analytics/events', async (req, res) => {
+  try {
+    await analytics.clearEvents();
+    res.json({ success: true, message: 'Event log cleared' });
+  } catch (err) {
+    res.status(500).json({ error: 'Failed to clear events' });
+  }
 });
 
 /* ── POST /api/admin/cache/flush ── clear GitHub cache */
@@ -87,20 +105,24 @@ router.post('/cache/flush', (req, res) => {
 });
 
 /* ── GET /api/admin/status ── server health for admin */
-router.get('/status', (req, res) => {
-  const a  = analytics.get();
-  const ms = messages.getAll();
-  res.json({
-    uptime:         process.uptime(),
-    memoryMB:       (process.memoryUsage().heapUsed / 1_048_576).toFixed(1),
-    nodeVersion:    process.version,
-    env:            process.env.NODE_ENV || 'development',
-    totalMessages:  ms.length,
-    unreadMessages: ms.filter(m => !m.read).length,
-    pageViews:      a.pageViews,
-    uniqueVisitors: a.uniqueVisitors,
-    resumeDownloads: a.resumeDownloads,
-  });
+router.get('/status', async (req, res) => {
+  try {
+    const [a, ms] = await Promise.all([analytics.getAll(), messages.getAll()]);
+    res.json({
+      uptime:          process.uptime(),
+      memoryMB:        (process.memoryUsage().heapUsed / 1_048_576).toFixed(1),
+      nodeVersion:     process.version,
+      env:             process.env.NODE_ENV || 'development',
+      persistence:     process.env.UPSTASH_REDIS_REST_URL ? 'upstash-redis' : 'file',
+      totalMessages:   ms.length,
+      unreadMessages:  ms.filter(m => !m.read).length,
+      pageViews:       a.pageViews,
+      uniqueVisitors:  a.uniqueVisitors,
+      resumeDownloads: a.resumeDownloads,
+    });
+  } catch (err) {
+    res.status(500).json({ error: 'Failed to fetch status' });
+  }
 });
 
 module.exports = router;

@@ -7,13 +7,15 @@ const RESUME_PATH = process.env.RESUME_PATH
   || path.join(__dirname, '..', 'public', 'resume.pdf');
 
 /* GET /api/resume/download — track + stream the PDF */
-router.get('/download', (req, res) => {
+router.get('/download', async (req, res) => {
   if (!fs.existsSync(RESUME_PATH)) {
     return res.status(404).json({ error: 'Resume file not found on server' });
   }
 
-  analytics.increment('resumeDownloads');
-  analytics.pushEvent({ type: 'resume_download', ip: req.ip });
+  try {
+    await analytics.increment('resumeDownloads');
+    await analytics.pushEvent({ type: 'resume_download', ip: req.ip });
+  } catch { /* analytics failure should never block the download */ }
 
   res.setHeader('Content-Type', 'application/pdf');
   res.setHeader('Content-Disposition', 'attachment; filename="Sarthak_Sinha_Resume.pdf"');
@@ -21,14 +23,14 @@ router.get('/download', (req, res) => {
 });
 
 /* GET /api/resume/info */
-router.get('/info', (req, res) => {
+router.get('/info', async (req, res) => {
   const exists = fs.existsSync(RESUME_PATH);
-  const a = analytics.get();
-  res.json({
-    available:       exists,
-    downloads:       a.resumeDownloads,
-    downloadUrl:     '/api/resume/download',
-  });
+  try {
+    const a = await analytics.getPublic();
+    res.json({ available: exists, downloads: a.resumeDownloads, downloadUrl: '/api/resume/download' });
+  } catch {
+    res.json({ available: exists, downloads: 0, downloadUrl: '/api/resume/download' });
+  }
 });
 
 module.exports = router;

@@ -29,9 +29,9 @@ router.post('/', rules, check, async (req, res) => {
   };
 
   try {
-    messages.save(msg);
-    analytics.increment('contactFormSubmits');
-    analytics.pushEvent({ type: 'contact', name, subject });
+    await messages.save(msg);
+    await analytics.increment('contactFormSubmits');
+    await analytics.pushEvent({ type: 'contact', name, subject });
 
     /* Fire-and-forget emails — don't let SMTP failure block the response */
     Promise.allSettled([

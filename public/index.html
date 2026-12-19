@@ -233,6 +233,8 @@
     .proj-title { font-size: 1.15rem; font-weight: 800; margin-bottom: .45rem; }
     .proj-desc  { color: var(--muted); font-size: .84rem; line-height: 1.72; margin-bottom: 1rem; }
     .proj-tech  { display: flex; flex-wrap: wrap; gap: .4rem; }
+    .proj-live { display: inline-block; margin-top: .9rem; font-family: var(--mono); font-size: .72rem; color: var(--cyan); text-decoration: none; border-bottom: 1px solid rgba(0,212,255,.35); position: relative; z-index: 1; }
+    .proj-live:hover { border-bottom-color: var(--cyan); }
     .proj-clicks { font-family: var(--mono); font-size: .7rem; color: var(--muted); margin-top: .8rem; }
 
     /* ── SKILLS ── */
@@ -502,6 +504,7 @@
       <div class="proj-title">Dimon — Voice Banking Agent</div>
       <div class="proj-desc">Team build for the DBS conversational-transaction track. Say a payment out loud: a local Qwen3.5 9B drafts a schema-bound intent, while deterministic policy, signed receipts and face + voiceprint checks decide what executes, so the LLM can never approve a transfer. Runs fully on one 12 GB GPU. I worked across the AI pipeline, backend &amp; security, and frontend.</div>
       <div class="proj-tech"><span class="tag">Python</span><span class="tag">FastAPI</span><span class="tag">Local LLMs</span><span class="tag">Speech AI</span><span class="tag">OpenCV</span><span class="tag">JavaScript</span></div>
+      <a class="proj-live" href="https://dimon.stocksuite.app/" target="_blank" rel="noopener" onclick="event.stopPropagation()">Live demo &#8599;</a>
       <div class="proj-clicks" id="clicks-dimon"></div>
     </div>
 

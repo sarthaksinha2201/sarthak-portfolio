@@ -400,7 +400,7 @@
     </div>
     <div class="about-stats r">
       <div class="stat"><div class="stat-val">95.6%</div><div class="stat-lbl">Class 12 Board Score</div></div>
-      <div class="stat"><div class="stat-val">3+</div><div class="stat-lbl">Hackathon Projects</div></div>
+      <div class="stat"><div class="stat-val">4+</div><div class="stat-lbl">Hackathon Projects</div></div>
       <div class="stat"><div class="stat-val">KPMG</div><div class="stat-lbl">Internship</div></div>
       <div class="stat" id="resume-downloads-stat"><div class="stat-val" id="resume-dl-count">—</div><div class="stat-lbl">Resume Downloads</div></div>
     </div>
@@ -487,7 +487,7 @@
   <div class="sec-bar r"></div>
   <div class="proj-grid">
 
-    <div class="proj-card r" data-slug="job-daddy" data-link="https://github.com/sarthaksinha2201">
+    <div class="proj-card r" data-slug="job-daddy" data-link="https://github.com/sarthaksinha2201/JobDaddy-AI-Powered-Job-Platform">
       <div class="proj-icon">🚀</div>
       <span class="proj-badge b-award">🏆 Honourable Mention · NTUTechFest 2026</span>
       <div class="proj-title">Job Daddy</div>
@@ -496,7 +496,25 @@
       <div class="proj-clicks" id="clicks-job-daddy"></div>
     </div>
 
-    <div class="proj-card r" data-slug="nova" data-link="https://github.com/sarthaksinha2201">
+    <div class="proj-card r" data-slug="dimon" data-link="https://github.com/Shoterz/dimon-gateway">
+      <div class="proj-icon">🎙️</div>
+      <span class="proj-badge b-hack">⚡ Tencent Cloud Hackathon 2026</span>
+      <div class="proj-title">Dimon — Voice Banking Agent</div>
+      <div class="proj-desc">Team build for the DBS conversational-transaction track. Say a payment out loud: a local Qwen3.5 9B drafts a schema-bound intent, while deterministic policy, signed receipts and face + voiceprint checks decide what executes, so the LLM can never approve a transfer. Runs fully on one 12 GB GPU. I worked across the AI pipeline, backend &amp; security, and frontend.</div>
+      <div class="proj-tech"><span class="tag">Python</span><span class="tag">FastAPI</span><span class="tag">Local LLMs</span><span class="tag">Speech AI</span><span class="tag">OpenCV</span><span class="tag">JavaScript</span></div>
+      <div class="proj-clicks" id="clicks-dimon"></div>
+    </div>
+
+    <div class="proj-card r" data-slug="kuairand-agent" data-link="https://github.com/rbrishi15/kuairand-agent">
+      <div class="proj-icon">🤖</div>
+      <span class="proj-badge b-hack">⚡ TikTok TechJam 2026</span>
+      <div class="proj-title">KuaiRand Research Agent</div>
+      <div class="proj-desc">Autonomous ML research agent for the KuaiRand-Pure recommendation benchmark: an LLM-driven loop proposes experiments, trains, evaluates and checks convergence. I built submission validation and rank-average ensembling, and wired checkpoint loading into the final submission; our 5-seed DeepFM ensemble beat the official FM baseline on the held-out test set.</div>
+      <div class="proj-tech"><span class="tag">PyTorch</span><span class="tag">Python</span><span class="tag">Recommender Systems</span><span class="tag">Claude API</span><span class="tag">Docker</span></div>
+      <div class="proj-clicks" id="clicks-kuairand-agent"></div>
+    </div>
+
+    <div class="proj-card r" data-slug="nova" data-link="https://github.com/sarthaksinha2201/Nova-DLHackathon">
       <div class="proj-icon">🧠</div>
       <span class="proj-badge b-hack">⚡ DL Hackathon 2026</span>
       <div class="proj-title">NOVA — AI Learning Hub</div>
@@ -749,6 +767,8 @@ document.querySelectorAll('section[id]').forEach(s=>sectionObs.observe(s));
 document.querySelectorAll('.proj-card[data-slug]').forEach(card=>{
   card.addEventListener('click',()=>{
     const slug=card.dataset.slug;
+    const link=card.dataset.link;
+    if(link && link!=='#') window.open(link,'_blank','noopener');
     api('/api/analytics/project',{method:'POST',body:JSON.stringify({slug})});
     /* Update click count optimistically */
     const el=document.getElementById(`clicks-${slug}`);
